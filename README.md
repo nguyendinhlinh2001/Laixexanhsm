@@ -1,18 +1,25 @@
-# Tài xế Xanh SM — Thành phố xanh
+# Xanh SM Driver 3D
 
-Game lái xe 3D mini chạy trực tiếp trên trình duyệt bằng HTML, CSS, JavaScript thuần và Three.js từ CDN. Mô hình xe, thành phố và giao thông đều được dựng từ hình khối cơ bản, không cần tải tài nguyên 3D riêng hay cài đặt bước build.
+Game lái xe mô phỏng tài xế Xanh SM chạy trực tiếp trên trình duyệt. Mọi mô hình, texture đường phố, biển hiệu và xe đều được dựng bằng Three.js, hình khối và CanvasTexture; không có GLB/GLTF, MP3/WAV, ảnh hoặc bước build.
 
-## Chạy game
+## Chạy trực tiếp
 
-- Mở `index.html` bằng trình duyệt có hỗ trợ JavaScript modules và WebGL. Nếu trình duyệt chặn ES module khi mở tệp `file://`, chạy một máy chủ tĩnh đơn giản trong thư mục dự án, ví dụ `python3 -m http.server 8000`, rồi mở `http://localhost:8000`.
-- Để deploy GitHub Pages, đưa bốn tệp `index.html`, `style.css`, `game.js`, `README.md` lên nhánh hoặc thư mục Pages mong muốn và chọn nguồn triển khai tương ứng. Không cần build.
-- Game cần kết nối Internet để tải Three.js từ jsDelivr CDN.
+Mở `index.html` trên máy chủ tĩnh:
+
+```bash
+python3 -m http.server 8000
+```
+
+Sau đó mở `http://localhost:8000`.
+
+## GitHub Pages
+
+Chọn repository → **Settings → Pages → Deploy from a branch → `main` → `/ (root)`**. Không cần npm, webpack hoặc build.
 
 ## Điều khiển
 
-- Máy tính: `WASD` hoặc phím mũi tên để lái; `Space` để phanh; `H` để bấm còi.
-- Điện thoại: dùng cụm nút cảm ứng ở hai góc dưới màn hình. Có thể giữ đồng thời ga và rẽ; nút 📯 để bấm còi.
-- Nút **Âm thanh** bật/tắt tiếng động cơ, còi, cuốc xe, sạc pin và va chạm. Chạm hoặc nhấn phím một lần để trình duyệt cho phép phát âm thanh.
-- Nút **Góc nhìn** chuyển giữa camera bám đuôi và camera nhìn cao; **Cửa hàng** dùng tiền cuốc xe để mở khóa ô tô.
+- Máy tính: `W/A/S/D` hoặc mũi tên, `Space` phanh, `H` còi, `C` đổi camera, `L` đèn pha.
+- Điện thoại: vô-lăng bên trái, Ga/Phanh bên phải, nút còi và đèn pha.
+- Các nút trên HUD đổi ngày/chiều/tối, mở cửa hàng, bật/tắt âm thanh và mở cài đặt.
 
-Tiền, xe đã mở khóa, số cuốc và đánh giá được lưu tự động trong `localStorage` của trình duyệt.
+Tiền, xe đã mua, số cuốc, đánh giá và cài đặt được lưu trong `localStorage`. Lần chạm đầu tiên trên điện thoại mở khóa `AudioContext`.

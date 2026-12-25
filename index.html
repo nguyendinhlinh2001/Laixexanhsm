@@ -3,77 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#062f2b">
-  <title>Tài xế Xanh SM - Thành phố xanh</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300bfa5'/%3E%3Ctext x='16' y='23' font-size='22' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23022d26'%3EX%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#00bfa5">
+  <title>Xanh SM Driver 3D</title>
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-      }
-    }
-  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300bfa5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='38' font-weight='bold' fill='white'%3EX%3C/text%3E%3C/svg%3E">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
   <script type="module" src="game.js"></script>
 </head>
 <body>
   <main id="game">
-    <div id="view" aria-label="Thành phố 3D"></div>
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">X</span><span>XANH SM <small>TÀI XẾ THÀNH PHỐ</small></span></div>
-      <div class="stats">
-        <div class="stat"><span>Ví tài xế</span><strong id="money">0 đ</strong></div>
-        <div class="stat"><span>Pin</span><strong><i class="battery-icon"></i><b id="battery">100%</b></strong></div>
-        <div class="stat"><span>Tốc độ</span><strong><b id="speed">0</b> <small>km/h</small></strong></div>
-        <div class="stat rating"><span>Đánh giá</span><strong><b id="rating">5.0</b> <em>★</em></strong></div>
+    <div id="view"></div>
+    <header class="driver-bar">
+      <div class="brand"><span class="brand-x">X</span><span><b>XANH SM</b><small>DRIVER</small></span></div>
+      <button id="online-button" class="online"><i></i><span>Đang trực tuyến</span></button>
+      <div class="top-actions">
+        <button id="camera-button" title="Đổi góc camera">◎</button>
+        <button id="sound-button" title="Bật/tắt âm thanh">🔊</button>
+        <button id="light-button" title="Đèn pha">💡</button>
+        <button id="settings-button" title="Cài đặt">⚙</button>
       </div>
     </header>
 
-    <section id="trip-card" class="glass card" hidden>
-      <div class="card-heading"><span class="pulse"></span><span id="trip-state">CUỐC MỚI</span><button id="dismiss-offer" class="icon-button" aria-label="Bỏ qua cuốc">×</button></div>
-      <div class="route-row"><span class="route-dot pickup-dot"></span><div><small>ĐÓN KHÁCH</small><strong id="pickup-name">Bến xe trung tâm</strong></div></div>
-      <div class="route-row"><span class="route-dot drop-dot"></span><div><small>TRẢ KHÁCH</small><strong id="drop-name">Phố đi bộ</strong></div></div>
-      <div class="fare-line"><span id="trip-distance">2,4 km</span><strong id="trip-fare">45.000 đ</strong></div>
-      <div class="card-actions"><button id="accept-trip" class="primary-button">Nhận cuốc</button><button id="skip-trip" class="secondary-button">Bỏ qua</button></div>
+    <section class="summary">
+      <div><small>THU NHẬP HÔM NAY</small><strong id="money">100.000đ</strong></div>
+      <div><small>ĐÁNH GIÁ</small><strong>⭐ <span id="rating">5.00</span></strong></div>
+      <button id="shop-button">CỬA HÀNG</button>
     </section>
 
-    <div class="map-card glass">
-      <canvas id="minimap" width="160" height="160" aria-label="Bản đồ nhỏ"></canvas>
-      <span class="map-label">BẢN ĐỒ</span>
-    </div>
+    <section id="nav-panel" class="nav-panel">
+      <div class="turn-arrow" id="turn-arrow">↑</div>
+      <div class="nav-text"><strong id="road-name">Đường Trần Hưng Đạo</strong><span id="nav-distance">350 m</span></div>
+    </section>
 
-    <div class="left-actions">
-      <button id="shop-button" class="round-button glass" aria-label="Mở cửa hàng"><span>▣</span><small>Cửa hàng</small></button>
-      <button id="camera-button" class="round-button glass" aria-label="Đổi góc camera"><span>◉</span><small>Góc nhìn</small></button>
-      <button id="sound-button" class="round-button glass" aria-label="Tắt âm thanh"><span id="sound-icon">🔊</span><small>Âm thanh</small></button>
-    </div>
+    <div class="map-card"><canvas id="minimap" width="180" height="150"></canvas></div>
 
-    <div id="toast" class="toast glass" aria-live="polite"></div>
-    <div class="speedometer glass"><span>VẬN TỐC</span><strong><b id="speed-large">0</b><small>km/h</small></strong><div class="speed-track"><i id="speed-bar"></i></div></div>
-    <div id="charging" class="charging glass" hidden>⚡ ĐANG SẠC PIN <span id="charge-cost"></span></div>
-
-    <div class="touch-controls" aria-label="Điều khiển cảm ứng">
-      <div class="steering-pad">
-        <button data-control="left" aria-label="Rẽ trái">◀</button>
-        <button data-control="right" aria-label="Rẽ phải">▶</button>
+    <section id="trip-sheet" class="trip-sheet" hidden>
+      <div class="sheet-head"><span class="countdown" id="countdown">15</span><small>CUỐC MỚI</small></div>
+      <div class="fare-row"><strong id="trip-fare">48.000đ</strong><span id="trip-pay">• Tiền mặt</span></div>
+      <div class="trip-meta"><span id="trip-service">Xanh SM Bike</span><span id="trip-distance">2,1 km</span></div>
+      <div class="trip-route">
+        <div><i class="green-dot"></i><small>ĐIỂM ĐÓN</small><strong id="pickup-name">Vincom Bà Triệu</strong></div>
+        <div><i class="red-dot"></i><small>ĐIỂM TRẢ</small><strong id="drop-name">Hồ Hoàn Kiếm</strong></div>
       </div>
-      <div class="pedal-pad">
+      <div class="trip-actions" id="trip-actions">
+        <button id="accept-trip" class="accept">NHẬN CUỐC</button>
+        <button id="skip-trip" class="skip">Bỏ qua</button>
+      </div>
+      <div id="trip-progress" class="trip-progress" hidden>
+        <button id="pickup-action" class="accept">ĐÃ ĐÓN KHÁCH</button>
+        <button id="finish-action" class="accept" hidden>HOÀN THÀNH CUỐC</button>
+      </div>
+    </section>
+
+    <div class="day-switcher">
+      <button data-weather="day" class="active">NGÀY</button>
+      <button data-weather="sunset">CHIỀU</button>
+      <button data-weather="night">ĐÊM</button>
+    </div>
+
+    <section class="dashboard">
+      <div class="turn-indicator"><span id="turn-left">←</span><span id="turn-right">→</span></div>
+      <div class="speedometer"><strong id="speed">0</strong><span>km/h</span><div class="gear-row"><b>P</b><b>R</b><b>N</b><b class="active">D</b></div></div>
+      <div class="battery-dash">
+        <div class="battery-label"><span>⚡ PIN</span><strong id="battery">100%</strong></div>
+        <div class="battery-track"><i id="battery-bar"></i></div>
+        <small id="range">Tầm xa ước tính: 180 km</small>
+      </div>
+    </section>
+
+    <div class="touch-controls">
+      <div id="steering-wheel" class="steering-wheel"><i></i><span>◉</span></div>
+      <div class="pedals">
+        <button data-control="horn" class="horn" aria-label="Còi">📯</button>
         <button data-control="brake" class="brake" aria-label="Phanh">PHANH</button>
         <button data-control="throttle" class="throttle" aria-label="Ga">GA</button>
-        <button data-control="reverse" class="reverse" aria-label="Lùi">LÙI</button>
-        <button data-control="horn" class="horn" aria-label="Bấm còi">📯</button>
       </div>
     </div>
 
-    <section id="shop-modal" class="modal-backdrop" hidden>
-      <div class="shop-panel glass">
-        <div class="shop-title"><div><small>ĐỔI XE, ĐỔI HÀNH TRÌNH</small><h1>Gara Xanh SM</h1></div><button id="close-shop" class="icon-button" aria-label="Đóng">×</button></div>
-        <p class="shop-intro">Dùng tiền cước để mở khóa xe điện mới.</p>
-        <div id="vehicle-list" class="vehicle-list"></div>
-        <div class="shop-footer">Ví hiện có <strong id="shop-money">0 đ</strong></div>
+    <div id="charge-panel" class="charge-panel" hidden>
+      <small>V-GREEN SẠC SIÊU TỐC</small><strong><span id="charge-rate">60</span> kW</strong>
+      <div><i id="charge-progress"></i></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <section id="shop-modal" class="modal" hidden>
+      <div class="shop-panel"><header><small>GARA XANH SM</small><h2>Chọn phương tiện</h2></header><button id="close-shop" class="close">×</button><div id="vehicle-list"></div></div>
+    </section>
+
+    <section id="settings-modal" class="modal" hidden>
+      <div class="settings-panel"><header><h2>Cài đặt lái xe</h2></header><button id="close-settings" class="close">×</button>
+        <label><span>Kiểu lái cảm ứng</span><select id="control-mode"><option value="wheel">Vô-lăng xoay</option><option value="buttons">Hai nút trái/phải</option></select></label>
+        <label><span>Giao diện gọn</span><input id="compact-ui" type="checkbox"></label>
       </div>
     </section>
-    <div class="help glass"><b>WASD</b> / <b>↑←↓→</b> lái xe <span>•</span> <b>Space</b> phanh <span>•</span> <b>H</b> còi</div>
   </main>
 </body>
 </html>
