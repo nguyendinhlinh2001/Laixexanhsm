@@ -10,8 +10,9 @@ Game lái xe 3D mini chạy trực tiếp trên trình duyệt bằng HTML, CSS,
 
 ## Điều khiển
 
-- Máy tính: `WASD` hoặc phím mũi tên để lái; `Space` để phanh.
-- Điện thoại: dùng cụm nút cảm ứng ở hai góc dưới màn hình. Có thể giữ đồng thời ga và rẽ.
+- Máy tính: `WASD` hoặc phím mũi tên để lái; `Space` để phanh; `H` để bấm còi.
+- Điện thoại: dùng cụm nút cảm ứng ở hai góc dưới màn hình. Có thể giữ đồng thời ga và rẽ; nút 📯 để bấm còi.
+- Nút **Âm thanh** bật/tắt tiếng động cơ, còi, cuốc xe, sạc pin và va chạm. Chạm hoặc nhấn phím một lần để trình duyệt cho phép phát âm thanh.
 - Nút **Góc nhìn** chuyển giữa camera bám đuôi và camera nhìn cao; **Cửa hàng** dùng tiền cuốc xe để mở khóa ô tô.
 
 Tiền, xe đã mở khóa, số cuốc và đánh giá được lưu tự động trong `localStorage` của trình duyệt.

@@ -48,6 +48,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .left-actions { position: absolute; z-index: 3; top: 96px; left: 20px; display: flex; gap: 9px; }
 .round-button { width: 64px; height: 62px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; border-radius: 15px; }
 .round-button span { font-size: 19px; color: #50e8cc; }
+.round-button#sound-button span { font-size: 17px; }
 .round-button small { font-size: 9px; color: #c1d9d3; }
 .speedometer { position: absolute; z-index: 2; right: 22px; bottom: 22px; width: 145px; padding: 12px; border-radius: 15px; }
 .speedometer>span { color: #83aaa2; font-size: 8px; letter-spacing: .16em; }
@@ -68,6 +69,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .pedal-pad .throttle { width: 62px; height: 64px; color: #042e27; background: #38dfbdde; font-size: 11px; }
 .pedal-pad .brake { background: #a73543aa; }
 .pedal-pad .reverse { background: #45545aaa; }
+.pedal-pad .horn { min-width: 46px; background: #755c31c9; font-size: 18px; }
 .touch-controls button.active { filter: brightness(1.35); transform: scale(.96); }
 .help { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); border-radius: 10px; padding: 9px 14px; color: #b4cbc5; font-size: 9px; white-space: nowrap; }
 .help b { color: #e5fff7; }
@@ -106,6 +108,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
   .left-actions { top: 72px; left: 10px; flex-direction: column; gap: 6px; }
   .round-button { width: 48px; height: 47px; border-radius: 12px; }
   .round-button span { font-size: 15px; }
+  .round-button#sound-button span { font-size: 14px; }
   .round-button small { font-size: 7px; }
   .map-card { left: 10px; bottom: 119px; width: 116px; height: 132px; padding: 6px; border-radius: 13px; }
   #minimap { width: 104px; height: 104px; }

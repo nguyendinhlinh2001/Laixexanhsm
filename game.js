@@ -131,6 +131,175 @@ function persist() {
   catch (error) { console.warn("Không thể lưu tiến trình.", error); }
 }
 
+class SoundManager {
+  constructor() {
+    try { this.muted = localStorage.getItem("xanh-sm-muted") === "true"; }
+    catch { this.muted = false; }
+    this.context = null;
+    this.master = null;
+    this.engineGain = null;
+    this.engineOscillator = null;
+    this.chargePulseAt = 0;
+    this.fullBeepPlayed = false;
+  }
+
+  unlock() {
+    if (this.context) {
+      if (this.context.state === "suspended") this.context.resume().catch(() => {});
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      this.context = new AudioContextClass();
+      this.master = this.context.createGain();
+      this.master.gain.value = this.muted ? 0 : .38;
+      this.master.connect(this.context.destination);
+      this.engineOscillator = this.context.createOscillator();
+      this.engineOscillator.type = "sine";
+      this.engineOscillator.frequency.value = 65;
+      this.engineGain = this.context.createGain();
+      this.engineGain.gain.value = 0;
+      this.engineOscillator.connect(this.engineGain);
+      this.engineGain.connect(this.master);
+      this.engineOscillator.start();
+      if (this.context.state === "suspended") this.context.resume().catch(() => {});
+    } catch (error) {
+      console.warn("Không thể khởi tạo âm thanh trên thiết bị này.", error);
+      this.context = null;
+    }
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    try { localStorage.setItem("xanh-sm-muted", String(muted)); }
+    catch (error) { console.warn("Không thể lưu cài đặt âm thanh.", error); }
+    if (this.context && this.master) {
+      this.master.gain.setTargetAtTime(muted ? 0 : .38, this.context.currentTime, .035);
+    }
+    $("sound-icon").textContent = muted ? "🔇" : "🔊";
+    $("sound-button").setAttribute("aria-label", muted ? "Bật âm thanh" : "Tắt âm thanh");
+  }
+
+  tone(frequency, start, duration, waveform = "sine", volume = .18, endFrequency = frequency) {
+    if (!this.context || this.muted || !this.master) return;
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+    oscillator.type = waveform;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), start + duration);
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + .018);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(this.master);
+    oscillator.start(start);
+    oscillator.stop(start + duration + .025);
+  }
+
+  bell() {
+    this.unlock();
+    if (!this.context || this.muted) return;
+    const now = this.context.currentTime + .015;
+    this.tone(740, now, .24, "sine", .2, 990);
+    this.tone(990, now + .15, .26, "triangle", .17, 1320);
+    this.tone(1175, now + .32, .34, "sine", .16, 1040);
+  }
+
+  horn() {
+    this.unlock();
+    if (!this.context || this.muted) return;
+    const now = this.context.currentTime;
+    const filter = this.context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1050;
+    const gain = this.context.createGain();
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.42, now + .035);
+    gain.gain.setValueAtTime(.38, now + .22);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .48);
+    filter.connect(gain);
+    gain.connect(this.master);
+    for (const [type, frequency] of [["sawtooth", 392], ["square", 414]]) {
+      const oscillator = this.context.createOscillator();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      oscillator.connect(filter);
+      oscillator.start(now);
+      oscillator.stop(now + .5);
+    }
+  }
+
+  collision() {
+    this.unlock();
+    if (!this.context || this.muted) return;
+    const now = this.context.currentTime;
+    const thud = this.context.createOscillator();
+    const thudGain = this.context.createGain();
+    thud.type = "sine";
+    thud.frequency.setValueAtTime(115, now);
+    thud.frequency.exponentialRampToValueAtTime(48, now + .22);
+    thudGain.gain.setValueAtTime(.3, now);
+    thudGain.gain.exponentialRampToValueAtTime(.0001, now + .25);
+    thud.connect(thudGain);
+    thudGain.connect(this.master);
+    thud.start(now);
+    thud.stop(now + .27);
+
+    const length = Math.floor(this.context.sampleRate * .22);
+    const buffer = this.context.createBuffer(1, length, this.context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = this.context.createBufferSource();
+    const filter = this.context.createBiquadFilter();
+    const noiseGain = this.context.createGain();
+    noise.buffer = buffer;
+    filter.type = "lowpass";
+    filter.frequency.value = 850;
+    noiseGain.gain.setValueAtTime(.22, now);
+    noiseGain.gain.exponentialRampToValueAtTime(.0001, now + .2);
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.master);
+    noise.start(now);
+    noise.stop(now + .22);
+  }
+
+  updateEngine(speed) {
+    if (!this.context || !this.engineOscillator || !this.engineGain) return;
+    const now = this.context.currentTime;
+    const velocity = Math.abs(speed);
+    this.engineOscillator.frequency.setTargetAtTime(58 + Math.min(velocity, 85) * 2.4, now, .12);
+    this.engineGain.gain.setTargetAtTime(this.muted ? 0 : Math.min(.035, velocity * .00048), now, .16);
+  }
+
+  updateCharging(active, battery) {
+    if (!active) {
+      this.chargePulseAt = 0;
+      this.fullBeepPlayed = false;
+      return;
+    }
+    if (battery >= 99.95) {
+      if (!this.fullBeepPlayed) {
+        this.fullBeepPlayed = true;
+        this.tone(1046, this.context?.currentTime || 0, .3, "sine", .2, 1318);
+      }
+      return;
+    }
+    this.fullBeepPlayed = false;
+    if (!this.context || this.muted) return;
+    const now = this.context.currentTime;
+    if (now < this.chargePulseAt) return;
+    this.chargePulseAt = now + 2.1;
+    this.tone(260, now, .42, "sine", .1, 520);
+  }
+}
+
+const sound = new SoundManager();
+document.addEventListener("pointerdown", () => sound.unlock(), { capture: true, once: true });
+document.addEventListener("keydown", () => sound.unlock(), { capture: true, once: true });
+sound.setMuted(sound.muted);
+
 const riderMaterials = { body: mat(0x00bfa5), dark: mat(0x163f3a), helmet: mat(0x00a88f), glass: mat(0x98d6d3), tire: mat(0x182122), skin: mat(0xc98964), light: mat(0xfff3cc) };
 let vehicle = new THREE.Group();
 scene.add(vehicle);
@@ -251,6 +420,11 @@ for (let i = 0; i < 9; i++) {
 const inputs = { left: false, right: false, throttle: false, brake: false, reverse: false };
 const keyMap = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "throttle", KeyW: "throttle", ArrowDown: "reverse", KeyS: "reverse", Space: "brake" };
 window.addEventListener("keydown", (event) => {
+  if (event.code === "KeyH" && !event.repeat) {
+    sound.horn();
+    event.preventDefault();
+    return;
+  }
   const control = keyMap[event.code];
   if (control) { inputs[control] = true; event.preventDefault(); }
 });
@@ -269,7 +443,8 @@ document.querySelectorAll("[data-control]").forEach(button => {
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
-    inputs[control] = true;
+    if (control === "horn") sound.horn();
+    else inputs[control] = true;
     button.classList.add("active");
   });
   button.addEventListener("pointerup", release);
@@ -322,6 +497,7 @@ function offerTrip() {
   $("skip-trip").hidden = false;
   $("dismiss-offer").hidden = false;
   $("trip-card").hidden = false;
+  sound.bell();
 }
 function acceptTrip() {
   if (!tripOffer) return;
@@ -349,6 +525,7 @@ $("accept-trip").addEventListener("click", acceptTrip);
 $("skip-trip").addEventListener("click", skipTrip);
 $("dismiss-offer").addEventListener("click", skipTrip);
 $("camera-button").addEventListener("click", () => { topDown = !topDown; showToast(topDown ? "Đã chuyển sang góc nhìn cao." : "Đã chuyển sang góc nhìn bám đuôi."); });
+$("sound-button").addEventListener("click", () => sound.setMuted(!sound.muted));
 $("shop-button").addEventListener("click", () => { renderShop(); $("shop-modal").hidden = false; });
 $("close-shop").addEventListener("click", () => $("shop-modal").hidden = true);
 $("shop-modal").addEventListener("click", event => { if (event.target === $("shop-modal")) $("shop-modal").hidden = true; });
@@ -395,6 +572,7 @@ persist();
 updateHud();
 
 function damage() {
+  sound.collision();
   setMoney(save.money - 7000);
   save.rating = Math.max(1, Math.round((save.rating - .1) * 10) / 10);
   persist();
@@ -447,6 +625,7 @@ function updateTrip(dt) {
       setMarkerColor(0x32f2b0);
       offerTimer = 13;
       showToast(`Hoàn thành cuốc! Bạn nhận ${moneyText(fare)}.`);
+      sound.bell();
     }
   }
 }
@@ -481,6 +660,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), .04);
   chargingCooldown = Math.max(0, chargingCooldown - dt);
   collisionCooldown = Math.max(0, collisionCooldown - dt);
+  sound.updateEngine(speed);
   const steer = (inputs.right ? 1 : 0) - (inputs.left ? 1 : 0);
   if (inputs.throttle && battery > 0) {
     speed += 28 * dt;
@@ -539,6 +719,7 @@ function animate() {
   }
   $("charging").hidden = !atCharger;
   $("charge-cost").textContent = atCharger ? "Phí điện: 2.000 đ / 8 giây" : "";
+  sound.updateCharging(atCharger, battery);
   if (battery <= 0) rescue();
   updateTrip(dt);
   mapTimer += dt;
